@@ -1,0 +1,10 @@
+.Main{
+    display: flex;
+    flex-direction: row;
+    justify-items: left;
+}
+.maincomp{
+    display: flex;
+    justify-content: space-evenly;
+    flex-direction: row;
+}

@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.status.completed {
+  @apply bg-green-800 text-white text-xs p-1.5 rounded;
+}
+
+.status.pending {
+  @apply bg-yellow-700 text-gray-800 text-xs p-1.5 rounded;
+}
+
+.status.failed {
+  @apply bg-red-700 text-white text-xs p-1.5 px-2 rounded;
+}
+
+.status.refunding {
+  @apply bg-gray-700 text-gray-300 text-xs p-1.5 rounded;
+}
+
+.status.refunded {
+  @apply bg-black text-white text-xs p-1.5 px-2 rounded;
+}
+
+.status.alert {
+  @apply bg-red-700 text-white text-xs p-1.5 rounded;
+}
+
+button.status.refundable {
+  @apply bg-black text-white border-2 text-xs p-1.5 px-2 rounded cursor-pointer transition ease-in-out;
+  border-image: linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet) 1;
+}
+
+button.status.refundable:hover {
+  @apply border-transparent shadow-lg;
+}

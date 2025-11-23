@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.status.completed {
+  @apply bg-green-500 text-white p-1 rounded;
+}
+
+.status.pending {
+  @apply bg-yellow-500 text-gray-800 p-1 rounded;
+}
+
+.status.failed {
+  @apply bg-red-500 text-white p-1 rounded;
+}
+
+.status.refunding {
+  @apply bg-gray-600 text-gray-300 p-1 rounded;
+}
+
+.status.refunded {
+  @apply bg-black text-white p-1 rounded;
+}
+
+.status.alert {
+  @apply bg-red-500 text-white p-1 rounded;
+}
+
+button.status.refundable {
+  @apply bg-black text-white border-2 rounded cursor-pointer transition ease-in-out;
+  border-image: linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet) 1;
+}
+
+button.status.refundable:hover {
+  @apply border-transparent shadow-lg;
+}

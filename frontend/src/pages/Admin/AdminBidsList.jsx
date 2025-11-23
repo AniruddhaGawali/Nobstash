@@ -1,0 +1,158 @@
+import React, { useEffect, useState } from "react";
+import axiosInstance from "@/api/axios";
+import { useParams, useNavigate } from "react-router-dom";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const AdminBidsList = () => {
+  const [items, setItems] = useState([]);
+  const [filteredItems, setFilteredItems] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [status, setStatus] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchItems = async () => {
+      try {
+        const response = await axiosInstance.get(`bids/admin/auctions/${id}`);
+        const data = response.data;
+        setItems(data);
+        setFilteredItems(data);
+      } catch (error) {
+        console.error(`Error fetching bids:`, error);
+      }
+    };
+
+    fetchItems();
+  }, []);
+
+  useEffect(() => {
+    let filtered = [...items];
+
+    if (status !== "all") {
+      filtered = filtered.filter((item) =>
+        item.Timestamps.some((timestamp) => timestamp.status === status),
+      );
+    }
+
+    if (searchTerm) {
+      const key = "BidId";
+      filtered = filtered.filter((item) =>
+        item[key].toLowerCase().includes(searchTerm.toLowerCase()),
+      );
+    }
+
+    if (fromDate || toDate) {
+      filtered = filtered.filter((item) =>
+        item.Timestamps.some((timestamp) => {
+          const bidTime = new Date(timestamp.timestamp);
+          const isAfterFromDate = fromDate
+            ? bidTime >= new Date(fromDate)
+            : true;
+          const isBeforeToDate = toDate ? bidTime <= new Date(toDate) : true;
+          return isAfterFromDate && isBeforeToDate;
+        }),
+      );
+    }
+
+    setFilteredItems(filtered);
+  }, [status, searchTerm, fromDate, toDate, items]);
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const handleStatusChange = (value) => {
+    setStatus(value);
+  };
+
+  const handleFromDateChange = (e) => {
+    setFromDate(e.target.value);
+  };
+
+  const handleToDateChange = (e) => {
+    setToDate(e.target.value);
+  };
+
+  const handleItemClick = (item) => {
+    navigate(
+      `/admin/bids/${item.BidId}`,
+      { state: { item } },
+    );
+  };
+
+  return (
+    <div className="mt-4 px-4">
+      <div className="text-xl font-bold">Handle Bids</div>
+      <div className="mb-2 mt-4 flex w-full justify-between">
+        <div className="flex space-x-2">
+          <Select
+            onValueChange={handleStatusChange}
+            value={status}
+            className="w-full"
+          >
+            <SelectTrigger className="w-full md:w-auto">
+              <SelectValue placeholder="Filter by Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              <SelectItem value="successful">Successful</SelectItem>
+              <SelectItem value="unsuccessful">Unsuccessful</SelectItem>
+              <SelectItem value="Partially successful">Partially Successful</SelectItem>
+              <SelectItem value="canceled">Canceled</SelectItem>
+            </SelectContent>
+          </Select>
+          <Search size={24} className="text-gray-400" />
+          <Input
+            placeholder="Search by Auction ID"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            className="w-full border-none outline-none placeholder:font-medium placeholder:text-gray-400 focus-visible:ring-0 focus-visible:ring-offset-0"
+          />
+        </div>
+        <div className="flex space-x-2">
+          <Input
+            type="date"
+            value={fromDate}
+            onChange={handleFromDateChange}
+            className="w-full border-gray-300 shadow-sm sm:text-sm"
+          />
+          <Input
+            type="date"
+            value={toDate}
+            onChange={handleToDateChange}
+            className="w-full border-gray-300 shadow-sm sm:text-sm"
+          />
+        </div>
+      </div>
+      {filteredItems.length === 0 ? (
+        <div className="mt-4 text-center">No links added. Add some!</div>
+      ) : (
+        filteredItems.map((item) => (
+          <div
+            key={item._id}
+            className="mt-3 flex cursor-pointer items-center justify-between rounded-lg border px-4 py-2 shadow"
+            onClick={() => handleItemClick(item)}
+          >
+            <div>{item.BidId}</div>
+            <div>{item.Status}</div>
+          </div>
+        ))
+      )}
+    </div>
+  );
+};
+
+export default AdminBidsList;
